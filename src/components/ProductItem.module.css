@@ -1,0 +1,56 @@
+.cards {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  flex-wrap: wrap;
+  border: 2px solid black;
+}
+img {
+  width: 250px;
+  height: 300px;
+}
+.button {
+  display: flex;
+  justify-content: space-between;
+}
+.padding {
+  flex-grow: 1;
+  padding: 10px 0;
+}
+.button button {
+  color: white;
+  border-radius: 2px;
+  background-color: #29ab87;
+  border: 2px solid #29ab87;
+  padding: 3px;
+  width: 70px;
+  height: 30px;
+}
+.button span {
+  font-size: 18px;
+}
+.productsLine {
+ 
+  padding:  0 10px 30px;
+  display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-height: 3em;
+    
+}
+.title {
+  padding: 0 10px;
+  display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-height: 2em;
+    
+}
+.button {
+    border-top: 1px solid black;
+  padding: 10px;
+}
