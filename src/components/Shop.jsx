@@ -1,62 +1,44 @@
-import React, { useState, useEffect } from "react";
-import { API_URL, API_KEY } from "../config";
+import React, { useEffect } from "react";
 import { Preloader } from "./Preloader";
 import { ProductList } from "./ProductList";
 import { Card } from "./Card";
 import { BasketList } from "./BasketList";
 import { Alert } from "./Alert";
+import { useDispatch, useSelector } from "react-redux";
+import {
+  fetchGoods,
+  addToOrder,
+  toggleBasket,
+  clearAlert,
+  removeFromOrder,
+  increaseQuantity,
+  decreaseQuantity,
+  showAlertWithTimeout,
+} from "../state/shopSlice";
 
 export const Shop = () => {
-  const [goods, setGoods] = useState([]);
-  const [loading, setloading] = useState(false);
-  const [order, setOrder] = useState([]); //массив товаров, которые добавили в корзину
-  const [alertName, setAlertName] = useState(""); //строка для названия товара, который показываем в уведомлении/алерте
-  const [isBuscketShow, setBuscketShow] = useState(false); //булево, показывать корзину или нет
-
-  console.log(order);
-
-  const addTooCard = (item) => {
-    const itemIndex = order.findIndex((orderItem) => orderItem.id === item.id);
-    if (itemIndex < 0) {
-      const newItemProduct = {
-        ...item,
-        quantity: 1,
-      };
-      setOrder([...order, newItemProduct]);
-    } else {
-      const newOrder = order.map((ord) =>
-        ord.id === item.id ? { ...ord, quantity: ord.quantity + 1 } : ord,
-      );
-      setOrder(newOrder);
-    }
-    setAlertName(item.displayName)
-  };
+  const dispatch = useDispatch();
+  const loading = useSelector((state) => state.shop.loading);
+  const isBasketShow = useSelector((state) => state.shop.isBasketShow);
+  const alert = useSelector((state) => state.shop.alertName);
+  const order = useSelector((state) => state.shop.order);
+  const goods = useSelector((state) => state.shop.goods);
 
   useEffect(() => {
-    setloading(true);
-    fetch(API_URL, {
-      headers: {
-        Authorization: API_KEY,
-      },
-    })
-      .then((responce) => responce.json())
-      .then((data) => {
-        console.log(data);
-        data.shop && setGoods(data.shop);
-      })
-      .finally(() => {
-        setloading(false);
-      });
-  }, []);
+    dispatch(fetchGoods());
+  }, [dispatch]);
+
+  const addTooCard = (item) => {
+    dispatch(addToOrder(item));
+    dispatch(showAlertWithTimeout(item.displayName));
+  };
+
+  const closeAlertName = () => {
+    dispatch(clearAlert());
+  };
 
   const close = () => {
-    setBuscketShow(!isBuscketShow);
-  };
-  const removeItemFromCard = (id) => {
-    console.log(id);
-
-    const newOrder = order.filter((item) => item.id !== id);
-    setOrder(newOrder);
+    dispatch(toggleBasket());
   };
 
   const allSumPrices = order.reduce(
@@ -64,31 +46,17 @@ export const Shop = () => {
     0,
   );
 
+  const removeItemFromCard = (id) => {
+    dispatch(removeFromOrder(id));
+  };
+
   const addCounter = (id) => {
-    const newAdd = order.map((ord) =>
-      ord.id === id ? { ...ord, quantity: ord.quantity + 1 } : ord,
-    );
-    setOrder(newAdd);
+    dispatch(increaseQuantity(id));
   };
 
   const removeCounter = (id) => {
-    const updateOrder = order.map((ord) => {
-      if (ord.id === id) {
-        const newQoantity = ord.quantity - 1;
-        return {
-          ...ord,
-          quantity: newQoantity >= 0 ? newQoantity : 0,
-        };
-      } else {
-        return ord;
-      }
-    });
-    setOrder(updateOrder);
+    dispatch(decreaseQuantity(id));
   };
-
-  const closeAlertName = ()=>{
-    setAlertName("")
-  }
 
   return (
     <main className="container contant">
@@ -99,17 +67,17 @@ export const Shop = () => {
       ) : (
         <ProductList goods={goods} addTooCard={addTooCard} />
       )}
-      {isBuscketShow && (
+      {isBasketShow && (
         <BasketList
           allSumPrices={allSumPrices}
           close={close}
           order={order}
-          removeCounter={removeCounter}
-          addCounter={addCounter}
           removeItemFromCard={removeItemFromCard}
+          addCounter={addCounter}
+          removeCounter={removeCounter}
         />
       )}
-      {alertName && <Alert alertName={alertName} closeAlertName={closeAlertName}/>}
+      {alert && <Alert alertName={alert} closeAlertName={closeAlertName} />}
     </main>
   );
 };

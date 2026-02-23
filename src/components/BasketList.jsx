@@ -1,4 +1,3 @@
-import React, { useState } from "react";
 import { BasketItem } from "./BasketItem";
 
 export const BasketList = ({

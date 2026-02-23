@@ -7,7 +7,6 @@ import { Shop } from './components/Shop'
 import { Footer} from './components/Footer'
 
 function App() {
-  const [count, setCount] = useState(0)
 
   return (
     <>
